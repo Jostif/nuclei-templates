@@ -1,0 +1,39 @@
+id: security-headers-missing
+
+info:
+  name: Missing Security Headers
+  author: J0stif
+  severity: low
+  description: |
+    Detects responses missing critical security headers:
+    X-Frame-Options, Content-Security-Policy, X-Content-Type-Options,
+    Strict-Transport-Security.
+  tags: misconfig,headers,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: header
+        negative: true
+        words:
+          - "X-Frame-Options"
+      - type: word
+        part: header
+        negative: true
+        words:
+          - "Content-Security-Policy"
+      - type: word
+        part: header
+        negative: true
+        words:
+          - "X-Content-Type-Options"
+      - type: word
+        part: header
+        negative: true
+        words:
+          - "Strict-Transport-Security"

@@ -1,0 +1,52 @@
+id: tech-fingerprint
+
+info:
+  name: Technology Fingerprinting
+  author: J0stif
+  severity: info
+  description: |
+    Identifies web technologies, frameworks, and server software
+    from response headers, cookies, and body content.
+  tags: recon,fingerprint,info,tech-detect
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: header
+        name: Laravel
+        words:
+          - "laravel_session"
+          - "XSRF-TOKEN"
+      - type: word
+        part: header
+        name: Django
+        words:
+          - "csrftoken"
+      - type: word
+        part: body
+        name: WordPress
+        words:
+          - "wp-content"
+          - "wp-includes"
+      - type: word
+        part: header
+        name: ASP.NET
+        words:
+          - "ASP.NET_SessionId"
+          - "X-Powered-By: ASP.NET"
+      - type: word
+        part: header
+        name: Rails
+        words:
+          - "_rails_session"
+      - type: word
+        part: body
+        name: Drupal
+        words:
+          - "Drupal.settings"
+          - "/sites/default/files"

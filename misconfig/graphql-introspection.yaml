@@ -1,0 +1,41 @@
+id: graphql-introspection-enabled
+
+info:
+  name: GraphQL Introspection Enabled
+  author: J0stif
+  severity: medium
+  description: |
+    Detects GraphQL endpoints with introspection enabled in production.
+    Introspection exposes the full API schema including queries,
+    mutations, and type definitions — useful for further exploitation.
+  tags: graphql,misconfig,exposure,bug-bounty,cwes
+  reference:
+    - https://portswigger.net/web-security/graphql
+
+http:
+  - raw:
+      - |
+        POST {{path}} HTTP/1.1
+        Host: {{Hostname}}
+        Content-Type: application/json
+
+        {"query":"{__schema{types{name}}}"}
+
+    payloads:
+      path:
+        - /graphql
+        - /api/graphql
+        - /v1/graphql
+        - /gql
+        - /query
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "__schema"
+          - "types"
+      - type: status
+        status:
+          - 200

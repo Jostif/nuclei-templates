@@ -1,0 +1,37 @@
+id: backup-files-exposed
+
+info:
+  name: Exposed Backup Files
+  author: J0stif
+  severity: medium
+  description: |
+    Detects publicly accessible backup files that may contain
+    source code, credentials, or sensitive configuration data.
+  tags: exposure,backup,misconfig,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/backup.zip"
+      - "{{BaseURL}}/backup.tar.gz"
+      - "{{BaseURL}}/backup.sql"
+      - "{{BaseURL}}/db.sql"
+      - "{{BaseURL}}/database.sql"
+      - "{{BaseURL}}/www.zip"
+      - "{{BaseURL}}/web.config.bak"
+      - "{{BaseURL}}/config.php.bak"
+      - "{{BaseURL}}/wp-config.php.bak"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "application/zip"
+          - "application/x-tar"
+          - "application/octet-stream"
+          - "application/sql"
+        condition: or

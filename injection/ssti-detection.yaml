@@ -1,0 +1,36 @@
+id: ssti-detection
+
+info:
+  name: Server-Side Template Injection Detection
+  author: J0stif
+  severity: critical
+  description: |
+    Detects SSTI vulnerabilities by injecting mathematical expressions
+    into common template engine syntax. A successful hit returns the
+    evaluated result (49 or 7777777) in the response body.
+  tags: ssti,injection,rce,bug-bounty,cwes
+  reference:
+    - https://portswigger.net/web-security/server-side-template-injection
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?name={{payload}}"
+      - "{{BaseURL}}/search?q={{payload}}"
+      - "{{BaseURL}}/render?template={{payload}}"
+
+    payloads:
+      payload:
+        - "{{7*7}}"        # Jinja2, Twig
+        - "${7*7}"         # FreeMarker, Velocity
+        - "<%= 7*7 %>"     # ERB (Ruby)
+        - "#{7*7}"         # Pebble, Mako
+        - "*{7*7}"         # Spring SpEL
+        - "{{7*'7'}}"      # Jinja2 string multiply → 7777777
+
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "49"
+          - "7777777"

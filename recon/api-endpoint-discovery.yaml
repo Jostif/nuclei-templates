@@ -1,0 +1,42 @@
+id: api-endpoint-discovery
+
+info:
+  name: API Endpoint Discovery
+  author: J0stif
+  severity: info
+  description: |
+    Discovers common API endpoints, documentation pages, and
+    versioned API routes that may expose additional attack surface.
+  tags: recon,api,discovery,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api"
+      - "{{BaseURL}}/api/v1"
+      - "{{BaseURL}}/api/v2"
+      - "{{BaseURL}}/api/v3"
+      - "{{BaseURL}}/swagger"
+      - "{{BaseURL}}/swagger-ui.html"
+      - "{{BaseURL}}/swagger/index.html"
+      - "{{BaseURL}}/openapi.json"
+      - "{{BaseURL}}/api-docs"
+      - "{{BaseURL}}/redoc"
+      - "{{BaseURL}}/docs"
+      - "{{BaseURL}}/api/swagger.json"
+      - "{{BaseURL}}/.well-known/openapi"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: body
+        words:
+          - "swagger"
+          - "openapi"
+          - "paths"
+          - "endpoints"
+          - "API"
+        condition: or

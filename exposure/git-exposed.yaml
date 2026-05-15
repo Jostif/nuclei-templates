@@ -1,0 +1,26 @@
+id: git-exposed
+
+info:
+  name: Exposed .git Directory
+  author: J0stif
+  severity: high
+  description: |
+    Detects publicly accessible .git directories which can lead to
+    full source code disclosure including credentials and secrets.
+  tags: exposure,git,source-code,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/HEAD"
+      - "{{BaseURL}}/.git/config"
+      - "{{BaseURL}}/.git/COMMIT_EDITMSG"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "ref: refs/"
+          - "[core]"
+          - "Merge branch"

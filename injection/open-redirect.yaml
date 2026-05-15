@@ -1,0 +1,40 @@
+id: open-redirect
+
+info:
+  name: Open Redirect Detection
+  author: J0stif
+  severity: medium
+  description: |
+    Detects open redirect vulnerabilities by injecting external URLs
+    into common redirect parameters and checking for 3xx redirects
+    to the injected domain.
+  tags: redirect,injection,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?next={{redirect}}"
+      - "{{BaseURL}}/?url={{redirect}}"
+      - "{{BaseURL}}/?redirect={{redirect}}"
+      - "{{BaseURL}}/?return={{redirect}}"
+      - "{{BaseURL}}/?goto={{redirect}}"
+      - "{{BaseURL}}/?dest={{redirect}}"
+
+    payloads:
+      redirect:
+        - "https://evil.com"
+        - "//evil.com"
+        - "/\\evil.com"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 301
+          - 302
+          - 307
+          - 308
+      - type: word
+        part: header
+        words:
+          - "evil.com"

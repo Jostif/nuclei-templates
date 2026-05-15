@@ -1,0 +1,34 @@
+id: env-file-exposed
+
+info:
+  name: Exposed .env File
+  author: J0stif
+  severity: critical
+  description: |
+    Detects publicly accessible .env files which commonly contain
+    database credentials, API keys, and application secrets.
+  tags: exposure,env,secrets,bug-bounty
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+      - "{{BaseURL}}/.env.local"
+      - "{{BaseURL}}/.env.production"
+      - "{{BaseURL}}/.env.backup"
+      - "{{BaseURL}}/.env.old"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "DB_PASSWORD"
+          - "APP_KEY"
+          - "SECRET_KEY"
+          - "API_KEY"
+          - "DATABASE_URL"
+        condition: or
+      - type: status
+        status:
+          - 200

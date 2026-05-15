@@ -1,0 +1,31 @@
+id: cors-misconfig
+
+info:
+  name: CORS Misconfiguration — Origin Reflection
+  author: J0stif
+  severity: medium
+  description: |
+    Detects CORS misconfiguration where the server reflects arbitrary
+    Origin headers with Access-Control-Allow-Credentials: true,
+    enabling cross-origin data theft.
+  tags: cors,misconfig,bug-bounty
+  reference:
+    - https://portswigger.net/web-security/cors
+
+http:
+  - raw:
+      - |
+        GET /api/user HTTP/1.1
+        Host: {{Hostname}}
+        Origin: https://evil.com
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "Access-Control-Allow-Origin: https://evil.com"
+      - type: word
+        part: header
+        words:
+          - "Access-Control-Allow-Credentials: true"

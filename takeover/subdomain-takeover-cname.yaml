@@ -1,0 +1,58 @@
+id: subdomain-takeover-cname
+
+info:
+  name: Subdomain Takeover via Dangling CNAME
+  author: J0stif
+  severity: high
+  description: |
+    Detects subdomains with CNAMEs pointing to unclaimed third-party
+    services (GitHub Pages, Heroku, Netlify, Shopify, Fastly, Ghost)
+    that may be vulnerable to subdomain takeover.
+  tags: takeover,subdomain,dns,bug-bounty
+  reference:
+    - https://owasp.org/www-project-web-security-testing-guide/
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        name: GitHub Pages
+        words:
+          - "There isn't a GitHub Pages site here"
+      - type: word
+        part: body
+        name: Heroku
+        words:
+          - "No such app"
+          - "herokucdn.com/error-pages/no-such-app"
+      - type: word
+        part: body
+        name: Netlify
+        words:
+          - "Not found - Request ID"
+      - type: word
+        part: body
+        name: Shopify
+        words:
+          - "Sorry, this shop is currently unavailable"
+      - type: word
+        part: body
+        name: Fastly
+        words:
+          - "Fastly error: unknown domain"
+      - type: word
+        part: body
+        name: Ghost
+        words:
+          - "Domain error"
+          - "these DNS settings don't appear to be pointing"
+      - type: word
+        part: body
+        name: Surge
+        words:
+          - "project not found"
